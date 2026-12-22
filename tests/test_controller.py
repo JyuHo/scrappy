@@ -1,3 +1,4 @@
+import errno
 import http.server
 import os
 import re
@@ -491,7 +492,7 @@ def test_local_files_must_be_ordinary_files_of_sane_size(env, tmp_path, monkeypa
     (tmp_path / "dir").mkdir()
     with pytest.raises(ControllerError, match="not an ordinary file"):
         ctl.local_candidate("image", str(tmp_path / "dir"))
-    with pytest.raises(ControllerError, match="No such file"):
+    with pytest.raises(ControllerError, match=re.escape(os.strerror(errno.ENOENT))):
         ctl.local_candidate("image", str(tmp_path / "missing.png"))
     with pytest.raises(ControllerError, match="full path"):
         ctl.local_candidate("image", "relative/path.png")
