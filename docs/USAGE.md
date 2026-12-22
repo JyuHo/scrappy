@@ -472,6 +472,21 @@ keeps every other line as it is, and it does not touch a file that has a problem
 - Names Scrappy does not know are ignored without a message, so a typo is silently ignored.
 - Names containing "key", "token", "secret", "passw" or "credential" are never loaded: passwords do not belong in this file.
 
+### On a Linux desktop
+
+Everywhere else this guide names Batocera's folders. On another Linux, Scrappy uses these instead:
+
+| What | Batocera | Linux desktop |
+|---|---|---|
+| ROM folder (`roms_root`) | `/userdata/roms` | the first that exists of `~/ROMs`, `~/RetroPie/roms` and `~/roms` |
+| Scrappy's own folder (`data_dir`), with `config.json` | `/userdata/system/scrappy` | `~/.local/share/scrappy` (or below `$XDG_DATA_HOME`) |
+| `es_systems*.cfg`, all merged | `/usr/share/emulationstation`, `/userdata/system/configs/emulationstation` | `/usr/share/emulationstation`, `/etc/emulationstation`, `~/.emulationstation`, `~/.config/emulationstation` (or below `$XDG_CONFIG_HOME`) |
+
+- A machine is a Batocera when `/userdata/system` exists. The environment variable `SCRAPPY_PROFILE` (`batocera` or `linux`) decides otherwise.
+- A system is found when its folder is inside the ROM folder and has the system's name.
+- EmulationStation can keep a game list outside the ROM folder (`~/.local/share/emulationstation/gamelists` or `~/.emulationstation/gamelists`).
+  Scrappy does not edit those. It says so and saves nothing for that system, because a new list in the ROM folder would hide the old one.
+
 ### Dry-run mode
 
 1. Add `"dry_run_dir": "/userdata/system/scrappy-dry-run"` (any full path outside your system folders).
