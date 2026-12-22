@@ -217,14 +217,15 @@ def _require_http_url(url):
 class Controller:
     def __init__(self, cfg, providers=None, ytdlp=None, encode=encode_clip, fetch=None, es_configs=None,
                  resolver=None, cache_max_bytes=CACHE_MAX_BYTES, es_running=None, es_reload=None, sleep=time.sleep,
-                 es_waits=(ES_FLUSH_WAIT, ES_RELOAD_WAIT), probe=None):
+                 es_waits=(ES_FLUSH_WAIT, ES_RELOAD_WAIT), probe=None, other_gamelist=None):
         """`providers`: game sources (default Steam). `ytdlp`: the YtDlp wrapper. `encode`: replaces the ffmpeg encoder
         in tests (same signature as ``encode_clip``). `fetch`: replaces the safe downloader in tests, ``fetch(url) -> bytes``.
         `es_configs`: es_systems.cfg paths (default: the Batocera ones). `resolver(host, port) -> [addresses]` replaces
         DNS for the public-address check of video hosts (tests). `cache_max_bytes`: size the picture cache is trimmed to.
         `es_running() -> bool`, `es_reload() -> bool` and `sleep(seconds)` replace the /proc check, the call to
         EmulationStation's reload address and the waiting (tests); `es_waits` = (flush wait, reload wait) in seconds.
-        `probe(path) -> seconds` replaces ffprobe for the length of the video a game has now (0 = unknown)."""
+        `probe(path) -> seconds` replaces ffprobe for the length of the video a game has now (0 = unknown).
+        `other_gamelist(system) -> path or None`: a game list EmulationStation keeps outside the ROM folder (``Profile``)."""
         self.cfg = cfg
         self.roms_root = Path(self._setting("roms_root"))
         self.providers = list(providers) if providers is not None else [SteamProvider()]
@@ -232,6 +233,7 @@ class Controller:
         self._fetch = fetch                      # None means the real, safe downloader (scrappy.download)
         self._resolver = resolver
         self.es_configs = es_configs
+        self._other_gamelist = other_gamelist if other_gamelist is not None else (lambda system: None)
         self.cache_max_bytes = cache_max_bytes
         self._es_running = es_running if es_running is not None else emulationstation_running
         self._es_reload = es_reload                   # None: the real call (reload_es)
@@ -311,6 +313,18 @@ class Controller:
             raise ControllerError(f"{system!r} is not a system folder name.")
         return self.roms_root / system
 
+    def _hidden_list_problem(self, sdir: Path) -> str:
+        """Why this system cannot be saved, or ''. EmulationStation reads a list outside the ROM folder only while the ROM folder has
+        none: writing a new one there would hide everything the other list holds."""
+        if _exists(sdir / "gamelist.xml"):
+            return ""
+        other = self._other_gamelist(sdir.name)
+        if other is None:
+            return ""
+        return (f"EmulationStation keeps the game list of {sdir.name} in {other}, which Scrappy does not edit. Nothing will be saved, "
+                f"because a new list in the ROM folder would hide that one. To use Scrappy here, close EmulationStation and move "
+                f"that file to {sdir / 'gamelist.xml'}.")
+
     def list_systems(self) -> list:
         """Names of the system folders under the ROM folder. Reads the ROM drive (NTFS / network share): call from a worker."""
         try:
@@ -330,7 +344,7 @@ class Controller:
         them, then by title. Scans the ROM drive and reads gamelist.xml (NTFS / network share): call from a worker."""
         sdir = self.system_dir(system)
         exts = rom_extensions(system, self.es_configs) or DEFAULT_EXTS
-        problem = ""
+        problem = self._hidden_list_problem(sdir)
         try:
             index = _GamelistIndex(Gamelist(sdir / "gamelist.xml"))
         except (ET.ParseError, OSError, ValueError) as exc:
@@ -732,6 +746,9 @@ class Controller:
 
         Returns a ``SaveOutcome`` (a SaveReport plus ``es_reloaded``, ``es_reapplied``, ``es_warning``). With a running
         EmulationStation the list is flushed before, reloaded after and verified (see above)."""
+        problem = self._hidden_list_problem(Path(req.system_dir))
+        if problem:
+            raise SaveError(problem)
         dry = self.saver.dry_run_dir is not None
         if not dry and self._es_up() and self._ask_es():
             self._sleep(self._es_waits[0])                           # let it write what it has not saved yet
