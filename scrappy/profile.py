@@ -35,6 +35,11 @@ class Profile:
     gamelist_dirs: tuple = ()                         # folders with <system>/gamelist.xml, read by ES when the ROM folder has none
 
     @property
+    def es_may_be_closed(self) -> bool:
+        """On a desktop Scrappy is often used without EmulationStation. On a Batocera ES is always there, so silence is a fault."""
+        return self.name == "linux"
+
+    @property
     def defaults(self) -> dict:
         """The settings whose default depends on the machine, for ``load_config(defaults=...)``."""
         return {"roms_root": self.roms_root, "data_dir": self.data_dir}

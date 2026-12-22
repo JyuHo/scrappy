@@ -375,11 +375,12 @@ Trailer panel. That button is there only while `bin/yt-dlp` is missing, and goes
 
 ### Reload game lists in EmulationStation
 
-The window shows a moving bar for a moment, then one of two results:
+The window shows a moving bar for a moment, then one of these results:
 
 | Result | What it says | What to do |
 |---|---|---|
 | Done | "EmulationStation reloaded its game lists." The status line says the same. | Nothing: look at the game in ES. |
+| Not running (Linux desktop only) | "EmulationStation is not running. It will read the changes the next time it starts." The status line says the same. | Nothing. |
 | Not reached | "Could not reach EmulationStation, so its game lists were not reloaded." and "Do it by hand: Start > Game Settings > Update Gamelists." The status line keeps that sentence too. | ES is probably not running on this machine. Use the Batocera menu path. |
 
 The same window opens from the **Reload game lists** button that appears next to the status line after a save ES did not take.

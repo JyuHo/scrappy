@@ -144,7 +144,8 @@ def main(argv=None) -> int:
         cfg = load_config(defaults=profile.defaults)        # never raises: a bad config.json gives defaults + cfg.warnings
         setup_logging(Path(cfg.get("data_dir", "")) / "logs" if cfg.get("data_dir") else None)
         try:
-            controller = Controller(cfg, es_configs=profile.es_configs, other_gamelist=profile.other_gamelist)
+            controller = Controller(cfg, es_configs=profile.es_configs, other_gamelist=profile.other_gamelist,
+                                    es_may_be_closed=profile.es_may_be_closed)
         except Exception as exc:                            # noqa: BLE001 - e.g. the data folder cannot be created
             log.exception("could not start")
             show_message(None, "Scrappy", describe_error(exc), error=True)

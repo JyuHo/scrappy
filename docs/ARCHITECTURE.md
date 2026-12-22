@@ -975,7 +975,7 @@ system uses other ROM extensions than the ones in `es_systems.cfg`, `roms.DEFAUL
 
 **Folders: implemented** in `profile.py`. A `Profile` holds the ROM root, the data folder, the `es_systems.cfg` files and the places outside the
 ROM folder where ES may keep a list. `app.main` calls `detect_profile()` once and hands the result to `load_config(defaults=...)` and
-`Controller(es_configs=..., other_gamelist=...)`; without them both use Batocera's values. There are two profiles, Batocera and a Linux desktop
+`Controller(es_configs=..., other_gamelist=..., es_may_be_closed=...)`; without them both use Batocera's values. There are two profiles, Batocera and a Linux desktop
 (`test_profile.py`). **Not implemented:** the rest of this table. These facts are still constants, and the same on both:
 
 | Fact | Where it lives now |

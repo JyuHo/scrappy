@@ -11,6 +11,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
   below `~/.local/share` by itself. Nothing changes on a Batocera. `SCRAPPY_PROFILE` overrides the choice.
 - `deploy/linux/install.sh` installs into `~/.local` or another prefix, and `packaging/arch/PKGBUILD` builds an Arch package.
 - A system whose game list EmulationStation keeps outside the ROM folder is refused with an explanation, because a new list would hide the old one.
+- On a Linux desktop, reloading the game lists while EmulationStation is closed is not an error: Scrappy says that it will read them when it starts.
 
 ### Fixed
 

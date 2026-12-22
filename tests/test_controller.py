@@ -994,6 +994,12 @@ def test_ask_es_to_reload_is_the_tools_action_and_never_raises(env):
     assert make(env, es_reload=broken).ask_es_to_reload() is False
 
 
+def test_a_closed_emulationstation_is_normal_only_where_the_profile_says_so(env):
+    assert make(env, es_running=lambda: False, es_may_be_closed=True).es_is_just_closed() is True
+    assert make(env, es_running=lambda: True, es_may_be_closed=True).es_is_just_closed() is False
+    assert make(env, es_running=lambda: False).es_is_just_closed() is False                    # a Batocera
+
+
 def test_ask_es_to_reload_without_a_stand_in_makes_the_real_request(env, es_server, monkeypatch):
     _ES.code = 200
     monkeypatch.setattr("scrappy.controller.ES_RELOAD_URL", es_server)

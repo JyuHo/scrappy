@@ -1,5 +1,6 @@
 """Batocera or a Linux desktop: which folders are used, and that the choice never surprises a Batocera."""
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -59,6 +60,11 @@ def test_every_es_systems_file_is_merged(tmp_path):
         path.write_text(ES.format("snes", ".sfc"))
     (home / ".config/emulationstation/es_settings.cfg").write_text("<x/>")
     assert linux_profile(env={}, home=home, system_root=root).es_configs == tuple(map(str, files))
+
+
+def test_emulationstation_may_be_closed_on_a_desktop_only(tmp_path):
+    assert linux_profile(env={}, home=tmp_path).es_may_be_closed is True
+    assert batocera_profile().es_may_be_closed is False
 
 
 def test_the_settings_use_the_profile_and_the_file_still_wins(tmp_path):
@@ -122,15 +128,18 @@ def test_the_window_starts_with_the_detected_profile(tmp_path, monkeypatch):
     class Stop(Exception):
         pass
 
-    def fake(cfg, es_configs=None, other_gamelist=None):
-        seen.update(cfg=cfg, es=es_configs, other=other_gamelist)
+    def fake(cfg, es_configs=None, other_gamelist=None, es_may_be_closed=False):
+        seen.update(cfg=cfg, es=es_configs, other=other_gamelist, closed=es_may_be_closed)
         raise Stop
 
     prof = linux_profile(env={}, home=tmp_path)
     monkeypatch.setattr(profile_mod, "detect_profile", lambda: prof)
     monkeypatch.setattr(controller, "Controller", fake)
     monkeypatch.setattr("scrappy.ui.widgets.show_message", lambda *a, **k: None)
+    monkeypatch.setattr("PyQt5.QtWidgets.QApplication", MagicMock())     # a second real one in this process crashes Qt
+    monkeypatch.setattr(app, "app_icon", lambda: None)
     monkeypatch.setattr(app, "install_excepthooks", lambda: None)
     monkeypatch.setattr(app, "setup_logging", lambda *a: None)
     assert app.main([]) == 1
     assert seen["cfg"]["data_dir"] == prof.data_dir and seen["es"] == prof.es_configs and seen["other"] == prof.other_gamelist
+    assert seen["closed"] is True
